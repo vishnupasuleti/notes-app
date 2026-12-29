@@ -4,6 +4,7 @@ import { ChevronRight, FolderPlus, Pencil, Plus, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { AiStatus } from '@/components/ai-status';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { moveNote, send } from '@/lib/api';
@@ -245,6 +246,7 @@ export function Sidebar({ groups, notes }: { groups: Group[]; notes: NoteMeta[] 
             ))}
         </DropArea>
       </nav>
+      <AiStatus />
     </aside>
   );
 }

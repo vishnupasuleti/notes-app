@@ -1,6 +1,6 @@
 'use client';
 
-import { PenTool, Trash2 } from 'lucide-react';
+import { PenTool, Sparkles, Trash2 } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
@@ -113,9 +113,14 @@ export function NoteEditor({ id, groups, groupId }: Props) {
           {statusText[status]}
         </span>
         {editable && (
-          <Button variant="outline" onClick={() => editor.current?.addDiagram()}>
-            <PenTool /> Add diagram
-          </Button>
+          <>
+            <Button variant="outline" onClick={() => editor.current?.improveNote()}>
+              <Sparkles /> Improve
+            </Button>
+            <Button variant="outline" onClick={() => editor.current?.addDiagram()}>
+              <PenTool /> Add diagram
+            </Button>
+          </>
         )}
         <Button variant="ghost" size="icon" aria-label="Delete note" onClick={removeNote}>
           <Trash2 />
