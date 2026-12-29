@@ -1,0 +1,47 @@
+{
+  "name": "notes-app",
+  "version": "0.2.0",
+  "private": true,
+  "scripts": {
+    "fonts": "node scripts/copy-fonts.mjs",
+    "predev": "npm run fonts",
+    "dev": "next dev -H 127.0.0.1",
+    "prebuild": "npm run fonts",
+    "build": "next build",
+    "start": "next start -H 127.0.0.1",
+    "lint": "eslint",
+    "postbuild": "node scripts/prepare-server.mjs",
+    "desktop": "npm run build && electron .",
+    "dist": "npm run build && electron-builder --mac --publish never"
+  },
+  "dependencies": {
+    "@base-ui/react": "^1.10.0",
+    "@blocknote/core": "^0.58.0",
+    "@blocknote/react": "^0.58.0",
+    "@blocknote/shadcn": "^0.58.0",
+    "@excalidraw/excalidraw": "^0.18.1",
+    "class-variance-authority": "^0.7.1",
+    "cn": "^0.5.2",
+    "lucide-react": "^1.95.0",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "shadcn": "^4.24.1",
+    "tw-animate-css": "^1.5.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.3",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5"
+  },
+  "description": "Markdown notes with diagrams",
+  "author": "Notes App",
+  "main": "electron/main.cjs"
+}
