@@ -37,6 +37,7 @@ async function startServer() {
       HOSTNAME: '127.0.0.1', // only this computer can reach it
       PORT: String(port),
       NOTES_DIR: notesDir,
+      CONFIG_DIR: process.env.CONFIG_DIR ?? app.getPath('userData'), // Google sign-in, kept apart from the notes
     },
   });
   server.once('exit', () => {

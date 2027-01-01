@@ -10,6 +10,7 @@ import { getSaver, type SaveStatus } from '@/lib/note-saver';
 import { moveNote } from '@/lib/api';
 import type { Group, NoteContent } from '@/lib/types';
 import type { BlockEditorHandle } from './block-editor';
+import { SYNCED_EVENT } from './sync-status';
 
 // The editor only works in the browser.
 const BlockEditor = dynamic(() => import('./block-editor'), { ssr: false });
@@ -28,6 +29,7 @@ export function NoteEditor({ id, groups, groupId }: Props) {
   const [message, setMessage] = useState('Loading…');
   const [status, setStatus] = useState<SaveStatus>('saved');
   const [mode, setMode] = useState<'edit' | 'preview'>('edit');
+  const [version, setVersion] = useState(0); // a new version gives a fresh editor
   const editor = useRef<BlockEditorHandle>(null);
   // The newest content, so a title edit and a text edit never undo each other.
   const latest = useRef<NoteContent | null>(null);
@@ -39,15 +41,26 @@ export function NoteEditor({ id, groups, groupId }: Props) {
       setStatus(next);
       if (next === 'saved') router.refresh(); // updates the title in the sidebar
     };
-    saver.load().then(
-      (loaded) => {
-        if (!current) return;
-        latest.current = loaded;
-        setNote(loaded);
-        setMessage('This note does not exist.');
-      },
-      () => current && setMessage('Could not load this note.'),
-    );
+    const load = () =>
+      saver.load().then(
+        (loaded) => {
+          if (!current) return;
+          latest.current = loaded;
+          setNote(loaded);
+          setVersion((old) => old + 1);
+          setMessage('This note does not exist.');
+        },
+        () => {
+          if (!current) return;
+          setNote(null); // never leave an old version open: saving it would undo a sync
+          setMessage('Could not load this note.');
+        },
+      );
+    void load();
+    const onSynced = (event: Event) => {
+      if ((event as CustomEvent<string[]>).detail.includes(id)) void load();
+    };
+    window.addEventListener(SYNCED_EVENT, onSynced);
     const warn = (event: BeforeUnloadEvent) => {
       if (!saver.busy) return;
       void saver.flush();
@@ -56,6 +69,7 @@ export function NoteEditor({ id, groups, groupId }: Props) {
     window.addEventListener('beforeunload', warn);
     return () => {
       current = false;
+      window.removeEventListener(SYNCED_EVENT, onSynced);
       window.removeEventListener('beforeunload', warn);
       void saver.flush();
     };
@@ -71,7 +85,7 @@ export function NoteEditor({ id, groups, groupId }: Props) {
   }
 
   async function removeNote() {
-    if (!window.confirm(`Delete "${note!.title || 'Untitled'}" and its diagrams? This cannot be undone.`)) return;
+    if (!window.confirm(`Delete "${note!.title || 'Untitled'}" ? You can bring it back from Deleted notes.`)) return;
     try {
       await getSaver(id).remove();
       router.push('/');
@@ -139,7 +153,7 @@ export function NoteEditor({ id, groups, groupId }: Props) {
         aria-label="Title"
         className="w-full bg-transparent px-14 pt-8 pb-4 text-4xl font-bold outline-none placeholder:text-muted-foreground/50"
       />
-      <BlockEditor ref={editor} initialBody={note.body} editable={editable} onChange={(body) => update({ body })} />
+      <BlockEditor key={version} ref={editor} initialBody={note.body} editable={editable} onChange={(body) => update({ body })} />
     </div>
   );
 }

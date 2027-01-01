@@ -16,11 +16,11 @@ export const metadata: Metadata = {
 export const dynamic = 'force-dynamic';
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const { groups, notes } = await listAll();
+  const { groups, notes, deleted } = await listAll();
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
       <body className="flex h-dvh">
-        <Sidebar groups={groups} notes={notes} />
+        <Sidebar groups={groups} notes={notes} deleted={deleted} />
         <main className="min-w-0 flex-1 overflow-y-auto">{children}</main>
       </body>
     </html>

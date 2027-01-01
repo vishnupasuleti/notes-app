@@ -1,3 +1,7 @@
 node_modules/
 .env*
 .DS_Store
+
+# Google client files
+client_secret*.json
+google.json

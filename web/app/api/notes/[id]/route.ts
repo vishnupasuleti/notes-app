@@ -1,4 +1,4 @@
-import { deleteNote, moveNote, readNote, updateNote } from '@/lib/notes-store';
+import { moveNote, readNote, setDeleted, updateNote } from '@/lib/notes-store';
 import type { NoteContent } from '@/lib/types';
 
 type Context = { params: Promise<{ id: string }> };
@@ -20,9 +20,13 @@ export async function PUT(request: Request, { params }: Context) {
   return meta ? Response.json(meta) : notFound();
 }
 
-// Moves a note to a group, or out of its group when groupId is null.
+// { restore: true } brings a deleted note back. { groupId } moves a note to a group, or out
+// of its group when groupId is null.
 export async function PATCH(request: Request, { params }: Context) {
   const data = await request.json().catch(() => null);
+  if (data?.restore === true) {
+    return (await setDeleted((await params).id, false)) ? new Response(null, { status: 204 }) : notFound();
+  }
   if (typeof data?.groupId !== 'string' && data?.groupId !== null) {
     return Response.json({ error: 'Invalid group.' }, { status: 400 });
   }
@@ -30,5 +34,5 @@ export async function PATCH(request: Request, { params }: Context) {
 }
 
 export async function DELETE(_request: Request, { params }: Context) {
-  return (await deleteNote((await params).id)) ? new Response(null, { status: 204 }) : notFound();
+  return (await setDeleted((await params).id, true)) ? new Response(null, { status: 204 }) : notFound();
 }

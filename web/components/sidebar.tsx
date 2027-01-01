@@ -1,10 +1,11 @@
 'use client';
 
-import { ChevronRight, FolderPlus, Pencil, Plus, Trash2 } from 'lucide-react';
+import { ChevronRight, FolderPlus, Pencil, Plus, Trash2, Undo2 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { AiStatus } from '@/components/ai-status';
+import { SyncStatus } from '@/components/sync-status';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { moveNote, send } from '@/lib/api';
@@ -107,7 +108,9 @@ function DropArea(props: { label: string; onDrop: (noteId: string) => void; clas
   );
 }
 
-export function Sidebar({ groups, notes }: { groups: Group[]; notes: NoteMeta[] }) {
+type Props = { groups: Group[]; notes: NoteMeta[]; deleted: NoteMeta[] };
+
+export function Sidebar({ groups, notes, deleted }: Props) {
   const router = useRouter();
   const [closed, setClosed] = useState<string[]>([]);
   // The one inline form that is open: a new group, a new note in a group, or a rename.
@@ -133,6 +136,13 @@ export function Sidebar({ groups, notes }: { groups: Group[]; notes: NoteMeta[] 
     if (!window.confirm(`Delete the group "${group.name}"? Its notes are kept.`)) return;
     const { error } = await send('DELETE', `/api/groups/${group.id}`);
     if (error) window.alert(error);
+    router.refresh();
+  }
+
+  async function restore(note: NoteMeta) {
+    const { error } = await send('PATCH', `/api/notes/${note.id}`, { restore: true });
+    if (error) window.alert(error);
+    else router.push(`/notes/${note.id}`);
     router.refresh();
   }
 
@@ -245,7 +255,28 @@ export function Sidebar({ groups, notes }: { groups: Group[]; notes: NoteMeta[] 
               <NoteLink key={note.id} note={note} />
             ))}
         </DropArea>
+        {deleted.length > 0 && (
+          <details className="text-sm">
+            <summary className="cursor-pointer px-3 py-1.5 text-xs font-medium text-muted-foreground">
+              Deleted notes ({deleted.length})
+            </summary>
+            {deleted.map((note) => (
+              <div key={note.id} className="flex items-center gap-1 pl-3 text-muted-foreground">
+                <span className="min-w-0 flex-1 truncate">{note.title || 'Untitled'}</span>
+                <Button
+                  variant="ghost"
+                  size="icon-xs"
+                  aria-label={`Restore ${note.title || 'Untitled'}`}
+                  onClick={() => restore(note)}
+                >
+                  <Undo2 />
+                </Button>
+              </div>
+            ))}
+          </details>
+        )}
       </nav>
+      <SyncStatus />
       <AiStatus />
     </aside>
   );

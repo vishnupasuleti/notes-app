@@ -76,3 +76,10 @@ export function getSaver(id: string) {
   if (!saver) savers.set(id, (saver = new NoteSaver(`/api/notes/${id}`)));
   return saver;
 }
+
+// Saves every open change now. Returns false if something could not be saved.
+export async function saveEverything(): Promise<boolean> {
+  const all = [...savers.values()];
+  await Promise.all(all.map((saver) => saver.flush()));
+  return all.every((saver) => !saver.busy);
+}

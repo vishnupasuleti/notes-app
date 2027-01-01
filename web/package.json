@@ -1,6 +1,6 @@
 {
   "name": "notes-app",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": true,
   "scripts": {
     "fonts": "node scripts/copy-fonts.mjs",
@@ -10,6 +10,7 @@
     "build": "next build",
     "start": "next start -H 127.0.0.1",
     "lint": "eslint",
+    "test:sync": "node --test tests/sync.test.mjs",
     "postbuild": "node scripts/prepare-server.mjs",
     "desktop": "npm run build && electron .",
     "dist": "npm run build && electron-builder --mac --publish never"
